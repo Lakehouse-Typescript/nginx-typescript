@@ -1,0 +1,68 @@
+{
+  "name": "nginx-typescript",
+  "version": "0.1.0",
+  "description": "Serve files, route virtual hosts and proxy HTTP traffic from nginx.conf in TypeScript.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "keywords": [
+    "nginx",
+    "typescript",
+    "reverse-proxy",
+    "http",
+    "load-balancer",
+    "websocket"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "default": "./dist/config.js"
+    },
+    "./errors": {
+      "types": "./dist/error-catalog.d.ts",
+      "default": "./dist/error-catalog.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "nginx-ts": "dist/cli.js",
+    "nginx-typescript": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "FEATURES.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:parity": "npm run build && node scripts/parity.mjs",
+    "test:package": "node scripts/package.mjs",
+    "start": "node dist/cli.js -p examples",
+    "format": "prettier --write src test scripts examples/upstream.mjs package.json tsconfig.json",
+    "prepack": "npm run clean && npm run build",
+    "test:concurrency": "npm run build && node scripts/concurrency.mjs",
+    "coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-include='dist/**/*.js' test/*.test.mjs",
+    "format:check": "prettier --check src test scripts examples/upstream.mjs package.json tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "devDependencies": {
+    "@types/node": ">=22",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  },
+  "peerDependencies": {
+    "@types/node": ">=22"
+  }
+}
