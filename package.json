@@ -2,6 +2,14 @@
   "name": "nginx-typescript",
   "version": "0.1.0",
   "description": "Serve files, route virtual hosts and proxy HTTP traffic from nginx.conf in TypeScript.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/nginx-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/nginx-typescript",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/nginx-typescript/issues"
+  },
   "type": "module",
   "license": "Apache-2.0",
   "keywords": [
