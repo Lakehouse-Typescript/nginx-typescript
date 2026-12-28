@@ -2,7 +2,7 @@
 
 Serve static files and proxy HTTP requests from an `nginx.conf` file. The same configuration controls virtual hosts, upstream groups, TLS and graceful reloads in the CLI and the embedded server.
 
-Node.js 22+ · [Features](FEATURES.md) · [Apache 2.0](LICENSE)
+Node.js 22.0+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 

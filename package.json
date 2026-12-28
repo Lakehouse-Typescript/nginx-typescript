@@ -6,7 +6,7 @@
     "type": "git",
     "url": "git+https://github.com/Lakehouse-Typescript/nginx-typescript.git"
   },
-  "homepage": "https://github.com/Lakehouse-Typescript/nginx-typescript",
+  "homepage": "https://github.com/Lakehouse-Typescript/nginx-typescript#readme",
   "bugs": {
     "url": "https://github.com/Lakehouse-Typescript/nginx-typescript/issues"
   },
@@ -49,6 +49,7 @@
     "examples",
     "README.md",
     "FEATURES.md",
+    "GUIDE.md",
     "LICENSE"
   ],
   "scripts": {
