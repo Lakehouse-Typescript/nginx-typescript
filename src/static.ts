@@ -1,4 +1,5 @@
 import { acceptsGzip } from "./response.js";
+import { precondition } from "./preconditions.js";
 import { Readable } from "node:stream";
 import {
   open,
@@ -112,23 +113,6 @@ async function listing(ctx: Context, path: string): Promise<Reply> {
     headers: { "content-type": "text/html" },
     body: `<html><head><title>${title}</title></head><body><h1>${title}</h1><hr><pre><a href="../">../</a>\n${lines.join("\n")}\n</pre><hr></body></html>\n`,
   };
-}
-
-function precondition(ctx: Context, tag: string | undefined, modified: number) {
-  const match = ctx.header("if-match"),
-    none = ctx.header("if-none-match");
-  function matches(list: string, weak: boolean) {
-    return list.split(",").some((item) => {
-      const value = item.trim();
-      return (
-        value === "*" || (weak ? value.replace(/^W\//, "") : value) === tag
-      );
-    });
-  }
-  const unmodified = Date.parse(ctx.header("if-unmodified-since"));
-  if (match ? !matches(match, false) : unmodified < modified) return 412;
-  const since = Date.parse(ctx.header("if-modified-since"));
-  if (none ? matches(none, true) : since === modified) return 304;
 }
 
 interface Range {

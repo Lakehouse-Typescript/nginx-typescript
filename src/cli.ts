@@ -24,6 +24,9 @@ const usage = `Usage: nginx-ts [-tTq] [-p prefix] [-c filename] [-g directives] 
   -v, --version        Print the version
   -h, --help           Show this help
 
+Example:
+  nginx-ts -t -c ./nginx.conf
+
 Run in the foreground. Send SIGHUP to reload, SIGINT or SIGQUIT to drain, and SIGTERM to stop.`;
 
 async function main() {
@@ -135,5 +138,11 @@ async function main() {
 }
 main().catch((error: unknown) => {
   console.error("nginx-ts:", error instanceof Error ? error.message : error);
+  if (
+    error instanceof Error &&
+    "code" in error &&
+    String(error.code).startsWith("ERR_PARSE_ARGS_")
+  )
+    console.error("Run nginx-ts --help for usage.");
   process.exitCode = 1;
 });

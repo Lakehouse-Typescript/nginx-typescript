@@ -6,7 +6,8 @@ import type { Duplex } from "node:stream";
 import type { NginxConfig, Settings } from "./config.js";
 import type { Context, Fields, Reply } from "./context.js";
 import { escapePath, HttpError } from "./routing.js";
-import { applyHeaders } from "./response.js";
+import { applyHeaders, prepareGzip } from "./response.js";
+import { precondition } from "./preconditions.js";
 import { Pool, type Target, type Member } from "./upstream.js";
 
 export interface Upgrade {
@@ -409,10 +410,35 @@ export class ProxyRuntime {
       response.once("close", () =>
         release(failed || (!response.complete && !ctx.signal.aborted)),
       );
+      const forwarded = responseHeaders(ctx, response);
+      if (
+        (status === 200 || status === 206) &&
+        (ctx.method === "GET" || ctx.method === "HEAD")
+      ) {
+        const tag = forwarded.etag;
+        const modified = forwarded["last-modified"];
+        const conditional = precondition(
+          ctx,
+          typeof tag === "string" ? tag : undefined,
+          typeof modified === "string" ? modified : undefined,
+        );
+        if (conditional) {
+          // Stopping the origin stream here is a successful local decision.
+          // Keep fully received responses eligible for connection reuse.
+          release(false);
+          if (response.complete) response.resume();
+          else response.destroy();
+          if (conditional === 412) return { status: 412 };
+          prepareGzip(ctx, status, forwarded);
+          delete forwarded["content-range"];
+          delete forwarded["content-digest"];
+          return { status: 304, upstream: true, headers: forwarded };
+        }
+      }
       return {
         status,
         upstream: true,
-        headers: responseHeaders(ctx, response),
+        headers: forwarded,
         body: response,
       };
     }

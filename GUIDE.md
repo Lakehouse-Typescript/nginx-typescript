@@ -36,6 +36,15 @@ try {
 
 Use port `0` for an operating-system-assigned port. Each address contains `address`, `family`, `port`, `tls`, and `http2`. Serve on loopback for local use. A bare port such as `listen 8080;` binds all IPv4 interfaces.
 
+### Revalidate a proxied document
+
+Keep the ETag returned by a GET and pass it back in `If-None-Match` on the next request.
+The proxy forwards the request to the origin. When the origin sends a full document or a byte
+range with a matching ETag, the proxy returns a bodyless 304 and stops the upstream transfer.
+The access hook reports the client status in `status` and the original response in
+`upstreamStatuses`. The proxy also supports timestamp validators and gives entity tags
+precedence over the corresponding dates.
+
 ### Load and reload a file
 
 ```ts

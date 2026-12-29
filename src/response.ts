@@ -50,6 +50,33 @@ export function discard(reply: Reply) {
   if (reply.body instanceof Readable) reply.body.destroy();
 }
 
+/** Compute the same representation metadata for a body and its revalidation. */
+export function prepareGzip(ctx: Context, status: number, headers: Fields) {
+  const s = ctx.settings;
+  if (!s.gzip || ![200, 403, 404].includes(status)) return false;
+  const type = String(headers["content-type"] ?? "")
+    .split(";")[0]!
+    .trim()
+    .toLowerCase();
+  const canGzip =
+    !headers["content-encoding"] &&
+    ctx.method !== "HEAD" &&
+    (headers["content-length"] === undefined ||
+      Number(headers["content-length"]) >= s.gzipMin) &&
+    (s.gzipTypes.includes(type) || s.gzipTypes.includes("*"));
+  const compress = canGzip && acceptsGzip(ctx.header("accept-encoding"));
+  if (canGzip && s.gzipVary && !/accept-encoding/i.test(String(headers.vary)))
+    add(headers, "vary", "Accept-Encoding");
+  if (compress) {
+    delete headers["content-length"];
+    delete headers["accept-ranges"];
+    headers["content-encoding"] = "gzip";
+    if (typeof headers.etag === "string" && !headers.etag.startsWith("W/"))
+      headers.etag = "W/" + headers.etag;
+  }
+  return compress;
+}
+
 export async function respond(ctx: Context, res: Response, reply: Reply) {
   const { status } = reply;
   ctx.status = status;
@@ -81,28 +108,7 @@ export async function respond(ctx: Context, res: Response, reply: Reply) {
     delete headers["content-type"];
     delete headers["content-encoding"];
   }
-  const type = String(headers["content-type"] ?? "")
-    .split(";")[0]!
-    .trim()
-    .toLowerCase();
-  const canGzip =
-    s.gzip &&
-    [200, 403, 404].includes(status) &&
-    !headers["content-encoding"] &&
-    ctx.method !== "HEAD" &&
-    (headers["content-length"] === undefined ||
-      Number(headers["content-length"]) >= s.gzipMin) &&
-    (s.gzipTypes.includes(type) || s.gzipTypes.includes("*"));
-  const compress = canGzip && acceptsGzip(ctx.header("accept-encoding"));
-  if (canGzip && s.gzipVary && !/accept-encoding/i.test(String(headers.vary)))
-    add(headers, "vary", "Accept-Encoding");
-  if (compress) {
-    delete headers["content-length"];
-    delete headers["accept-ranges"];
-    headers["content-encoding"] = "gzip";
-    if (typeof headers.etag === "string" && !headers.etag.startsWith("W/"))
-      headers.etag = "W/" + headers.etag;
-  }
+  const compress = prepareGzip(ctx, status, headers);
   try {
     // nginx applies add_header before the range filter. A rejected range then
     // passes through the header filter again as a generated error response.

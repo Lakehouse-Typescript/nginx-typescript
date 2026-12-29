@@ -6,6 +6,124 @@ import net from "node:net";
 import { once } from "node:events";
 import { backend, temporary, cert, site, launch } from "./helpers.mjs";
 
+test("proxy revalidates GET, HEAD and partial responses against upstream representation headers", async (t) => {
+  const tag = '"9007199254740993,EUR"';
+  const modified = "Thu, 29 Feb 2024 12:34:56 GMT";
+  const { port } = await backend(t, (req, res) => {
+    res.setHeader("etag", req.url === "/weak" ? "W/" + tag : tag);
+    res.setHeader("last-modified", modified);
+    res.setHeader("cache-control", "public, max-age=60");
+    res.setHeader("vary", "Accept-Language");
+    if (req.headers.range) {
+      res.writeHead(206, {
+        "content-range": "bytes 0-1/7",
+        "content-length": "2",
+      });
+      res.end("re");
+    } else {
+      res.end("receipt");
+    }
+  });
+  const { get } = await launch(
+    t,
+    site(`
+    location / {
+      proxy_pass http://127.0.0.1:${port};
+      add_header X-Origin $upstream_status always;
+    }
+  `),
+  );
+  for (const [path, method, headers] of [
+    ["/order", "GET", { "if-none-match": '"old", W/' + tag }],
+    ["/weak", "HEAD", { "if-none-match": tag }],
+    ["/order", "GET", { "if-modified-since": modified }],
+    ["/order", "GET", { range: "bytes=0-1", "if-none-match": tag }],
+  ]) {
+    const r = await get(path, { method, headers });
+    assert.equal(r.status, 304);
+    assert.equal(r.headers["x-origin"], headers.range ? "206" : "200");
+    assert.equal(r.headers.etag, path === "/weak" ? "W/" + tag : tag);
+    assert.equal(r.headers["cache-control"], "public, max-age=60");
+    assert.equal(r.headers.vary, "Accept-Language");
+    assert.equal(r.headers["content-range"], undefined);
+    assert.equal(r.headers["content-length"], undefined);
+    assert.equal(r.body, "");
+  }
+  for (const [path, headers] of [
+    ["/weak", { "if-match": "W/" + tag }],
+    ["/order", { "if-unmodified-since": "Wed, 28 Feb 2024 12:34:56 GMT" }],
+  ]) {
+    assert.equal((await get(path, { headers })).status, 412);
+  }
+  const stale = await get("/order", {
+    headers: { "if-none-match": '"other"', "if-modified-since": modified },
+  });
+  assert.equal(stale.body, "receipt");
+  const post = await get("/order", {
+    method: "POST",
+    headers: { "if-none-match": tag },
+  });
+  assert.equal(post.status, 200);
+  assert.equal(post.body, "receipt");
+});
+
+test("local revalidation keeps the negotiated gzip validator and Vary", async (t) => {
+  const { port } = await backend(t, (_, res) => {
+    res.setHeader("etag", '"EUR"');
+    res.setHeader("content-type", "text/plain");
+    res.end("receipt");
+  });
+  const { get } = await launch(
+    t,
+    site(`
+    gzip on; gzip_types text/plain; gzip_min_length 1; gzip_vary on;
+    location / { proxy_pass http://127.0.0.1:${port}; }
+  `),
+  );
+  const headers = { "accept-encoding": "gzip" };
+  const first = await get("/", { headers });
+  assert.equal(first.headers.etag, 'W/"EUR"');
+  const cached = await get("/", {
+    headers: { ...headers, "if-none-match": first.headers.etag },
+  });
+  assert.equal(cached.status, 304);
+  assert.equal(cached.headers.etag, first.headers.etag);
+  assert.equal(cached.headers.vary, "Accept-Encoding");
+  assert.equal(cached.headers["content-encoding"], undefined);
+});
+
+test(
+  "early 304 releases a streaming origin without failing its pool member",
+  { timeout: 5000 },
+  async (t) => {
+    const tag = '"v1"';
+    let closed;
+    const stopped = new Promise((resolve) => {
+      closed = resolve;
+    });
+    const a = await backend(t, (req, res) => {
+      if (req.url === "/stream") {
+        res.on("close", closed);
+        res.writeHead(200, { etag: tag, "content-length": "1000000" });
+        res.write("partial");
+      } else res.end("still active");
+    });
+    const { get } = await launch(
+      t,
+      site(
+        "location / { proxy_pass http://docs; }",
+        `upstream docs { server 127.0.0.1:${a.port} max_conns=1; server 127.0.0.1:1 down; }`,
+      ),
+    );
+    const response = await get("/stream", {
+      headers: { "if-none-match": tag },
+    });
+    assert.equal(response.status, 304);
+    await stopped;
+    assert.equal((await get("/next")).body, "still active");
+  },
+);
+
 test("proxy rewrites URI prefixes, strips connection headers and preserves duplicate cookies", async (t) => {
   const { port } = await backend(t, async (req, res) => {
     const body = [];

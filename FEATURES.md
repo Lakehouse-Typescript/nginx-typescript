@@ -45,6 +45,7 @@ Limit zones live in the Node.js process. A compatible reload keeps the active co
 | Destinations | `proxy_pass` with a static HTTP or HTTPS authority, an optional URI prefix or an explicit variable-based URI |
 | Balancing | `upstream`, `server`, smooth weighted round robin, `least_conn`, `weight`, `max_conns`, `max_fails`, `fail_timeout`, `backup`, `down`, and `keepalive` |
 | Headers | `proxy_set_header`, `proxy_pass_request_headers`, `proxy_hide_header`, `proxy_pass_header`, and `proxy_redirect` with literal prefix replacement, `default` or `off` |
+| Conditional reads | GET and HEAD compare client validators with upstream ETag and Last-Modified headers before streaming a 200 or 206 response. Matching cache validators yield 304, and failed preconditions yield 412. |
 | Transport | HTTP/1.1 to upstreams, `proxy_http_version 1.1`, streaming responses, `proxy_buffering off`, and `proxy_request_buffering on` or `off` |
 | Timeouts and retries | `proxy_connect_timeout`, `proxy_send_timeout`, `proxy_read_timeout`, `proxy_next_upstream`, `proxy_next_upstream_tries`, `proxy_intercept_errors` |
 | Upstream TLS | Certificate verification enabled by default, `proxy_ssl_verify`, `proxy_ssl_name`, and `proxy_ssl_trusted_certificate` |
