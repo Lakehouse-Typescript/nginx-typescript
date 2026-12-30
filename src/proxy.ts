@@ -77,16 +77,19 @@ function requestPath(ctx: Context, t: Target) {
   return ctx.changed ? escapePath(ctx.uri) + ctx.query : ctx.raw;
 }
 
-function responseHeaders(
+function responseFields(
   ctx: Context,
   response: IncomingMessage,
-  upgrade = false,
+  trailers = false,
 ) {
   const headers: Fields = Object.create(null);
   const s = ctx.settings;
   const omit = connectionFields(response.headers.connection ?? "");
-  for (const [name, value] of Object.entries(response.headers)) {
+  // Read trailers after the last body chunk, preserving repeated field values.
+  const fields = trailers ? response.trailersDistinct : response.headers;
+  for (const [name, value] of Object.entries(fields)) {
     if (value === undefined || omit.has(name)) continue;
+    if (trailers && (name === "content-length" || name === "host")) continue;
     if (
       (["server", "date", "x-pad"].includes(name) ||
         name.startsWith("x-accel-") ||
@@ -96,6 +99,16 @@ function responseHeaders(
       continue;
     headers[name] = value;
   }
+  return headers;
+}
+
+function responseHeaders(
+  ctx: Context,
+  response: IncomingMessage,
+  upgrade = false,
+) {
+  const headers = responseFields(ctx, response);
+  const s = ctx.settings;
   if (upgrade) {
     headers.connection = "Upgrade";
     headers.upgrade = response.headers.upgrade ?? "websocket";
@@ -439,6 +452,9 @@ export class ProxyRuntime {
         status,
         upstream: true,
         headers: forwarded,
+        trailers: s.proxyPassTrailers
+          ? () => responseFields(ctx, response, true)
+          : undefined,
         body: response,
       };
     }

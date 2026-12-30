@@ -142,6 +142,21 @@ export async function respond(ctx: Context, res: Response, reply: Reply) {
       ctx.sent += chunk.length;
       done(null, chunk);
     },
+    flush(done) {
+      try {
+        if (reply.trailers) {
+          const fields = reply.trailers();
+          if (Object.keys(fields).length) {
+            // An empty HTTP/1.1 body still needs chunked framing for its trailers.
+            if (!res.headersSent && "flushHeaders" in res) res.flushHeaders();
+            res.addTrailers(fields);
+          }
+        }
+        done();
+      } catch (error) {
+        done(error as Error);
+      }
+    },
   });
   if (compress)
     await pipeline(input, createGzip({ level: s.gzipLevel }), counter, res, {

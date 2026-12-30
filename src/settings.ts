@@ -73,6 +73,7 @@ export interface Settings {
   proxySendTimeout: number;
   proxyRequestBuffering: boolean;
   proxyPassRequestHeaders: boolean;
+  proxyPassTrailers: boolean;
   proxyInterceptErrors: boolean;
   proxySslVerify: boolean;
   proxySslName?: string;
@@ -128,6 +129,7 @@ export function defaults(prefix: string): Settings {
     proxySendTimeout: 60000,
     proxyRequestBuffering: true,
     proxyPassRequestHeaders: true,
+    proxyPassTrailers: false,
     proxyInterceptErrors: false,
     proxySslVerify: true,
     http2: false,
@@ -186,6 +188,7 @@ const switches = {
   http2: "http2",
   proxy_request_buffering: "proxyRequestBuffering",
   proxy_pass_request_headers: "proxyPassRequestHeaders",
+  proxy_pass_trailers: "proxyPassTrailers",
   proxy_intercept_errors: "proxyInterceptErrors",
   proxy_ssl_verify: "proxySslVerify",
 } as const;

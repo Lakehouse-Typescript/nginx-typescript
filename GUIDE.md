@@ -36,6 +36,22 @@ try {
 
 Use port `0` for an operating-system-assigned port. Each address contains `address`, `family`, `port`, `tls`, and `http2`. Serve on loopback for local use. A bare port such as `listen 8080;` binds all IPv4 interfaces.
 
+### Forward a final timing measurement
+
+Use [`proxy_pass_trailers`](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass_trailers) for an origin that reports `Server-Timing` after the last body chunk. Add these settings to an HTTP location.
+
+```nginx
+location /quotes/ {
+    proxy_pass http://127.0.0.1:9000;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "te";
+    proxy_set_header TE "trailers";
+    proxy_pass_trailers on;
+}
+```
+
+A Node.js HTTP client can read `response.trailers["server-timing"]` after the response ends. The setting defaults to `off` and inherits from the enclosing server or HTTP block. The same `proxy_hide_header` and `proxy_pass_header` rules apply to headers and trailers.
+
 ### Revalidate a proxied document
 
 Keep the ETag returned by a GET and pass it back in `If-None-Match` on the next request.

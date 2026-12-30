@@ -28,6 +28,7 @@ export interface Reply {
   rangeProcessed?: boolean;
   upstream?: boolean;
   headers?: Fields;
+  trailers?: () => Fields;
   body?: string | Buffer | Readable;
 }
 export interface Redirect {
