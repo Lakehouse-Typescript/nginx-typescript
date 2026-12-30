@@ -2,7 +2,7 @@
 
 Use `nginx.conf` to serve static files and proxy HTTP requests from Node.js. The CLI and embedded server share the same settings for virtual hosts, upstream groups and TLS.
 
-Node.js 22.0+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.0+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
@@ -40,5 +40,11 @@ curl 'http://127.0.0.1:8080/api/hello?name=Sam'
 The proxy removes the `/api` prefix. The upstream receives `/hello?name=Sam` and replies with `{"message":"Hello, Sam!","path":"/hello","client":"127.0.0.1"}`.
 
 Press Ctrl+C in each server terminal to shut down.
+
+## Command line
+
+After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `nginx-ts`.
+
+Use `node dist/cli.js -p examples -T` to inspect the expanded configuration, including files loaded with `include`. Lowercase `-t` checks the configuration and prints a short status.
 
 [Embed a server](GUIDE.md#use-the-library) · [Reload configuration](GUIDE.md#load-and-reload-a-file) · [CLI options](GUIDE.md#run-the-cli)

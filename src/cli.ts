@@ -13,7 +13,10 @@ import {
   type NginxConfig,
 } from "./index.js";
 
-const usage = `Usage: nginx-ts [-tTq] [-p prefix] [-c filename] [-g directives] [-s signal]
+const invokedName = process.argv[1]?.split(/[\\/]/).pop();
+const cliName = invokedName === "nginx-typescript" ? invokedName : "nginx-ts";
+
+const usage = `Usage: ${cliName} [-tTq] [-p prefix] [-c filename] [-g directives] [-s signal]
   -c, --config FILE    Configuration file (default nginx.conf)
   -p, --prefix DIR     Base directory for relative paths (default cwd)
   -g, --global TEXT    Add main-context directives
@@ -25,7 +28,7 @@ const usage = `Usage: nginx-ts [-tTq] [-p prefix] [-c filename] [-g directives] 
   -h, --help           Show this help
 
 Example:
-  nginx-ts -t -c ./nginx.conf
+  ${cliName} -t -c ./nginx.conf
 
 Run in the foreground. Send SIGHUP to reload, SIGINT or SIGQUIT to drain, and SIGTERM to stop.`;
 
@@ -59,10 +62,12 @@ async function main() {
   ];
   const options = { prefix, configDir: dirname(filename) };
   const info = (message: string) => {
-    if (!values.quiet) console.error(`nginx-ts: ${message}`);
+    if (!values.quiet) {
+      console.error(`${cliName}: ${message}`);
+    }
   };
   const report = (error: unknown) =>
-    console.error("nginx-ts:", error instanceof Error ? error.message : error);
+    console.error(`${cliName}:`, error instanceof Error ? error.message : error);
   const nodes = read();
   const initial = compileConfig(nodes, options);
   if (values.test || values.dump) {
@@ -137,12 +142,13 @@ async function main() {
   }
 }
 main().catch((error: unknown) => {
-  console.error("nginx-ts:", error instanceof Error ? error.message : error);
+  console.error(`${cliName}:`, error instanceof Error ? error.message : error);
   if (
     error instanceof Error &&
     "code" in error &&
     String(error.code).startsWith("ERR_PARSE_ARGS_")
-  )
-    console.error("Run nginx-ts --help for usage.");
+  ) {
+    console.error(`Run ${cliName} --help for usage.`);
+  }
   process.exitCode = 1;
 });
