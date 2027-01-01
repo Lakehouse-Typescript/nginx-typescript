@@ -2,7 +2,7 @@
 
 Use `nginx.conf` to serve static files and proxy HTTP requests from Node.js. The CLI and embedded server share the same settings for virtual hosts, upstream groups and TLS.
 
-Node.js 22.0+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.0+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/nginx-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
@@ -48,3 +48,15 @@ After `npm run build`, use `node dist/cli.js --help` for options or `node dist/c
 Use `node dist/cli.js -p examples -T` to inspect the expanded configuration, including files loaded with `include`. Lowercase `-t` checks the configuration and prints a short status.
 
 [Embed a server](GUIDE.md#use-the-library) · [Reload configuration](GUIDE.md#load-and-reload-a-file) · [CLI options](GUIDE.md#run-the-cli)
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `nginx-ts` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/nginx-ts" --version
+```
