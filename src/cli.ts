@@ -24,7 +24,7 @@ const usage = `Usage: ${cliName} [-tTq] [-p prefix] [-c filename] [-g directives
   -T, --dump           Validate and print expanded configuration
   -q, --quiet          Suppress informational messages
   -s, --signal NAME    Send reload, quit or stop using the configured pid file
-  -v, --version        Print the version
+  -v, --version        Print the installed version
   -h, --help           Show this help
 
 Example:

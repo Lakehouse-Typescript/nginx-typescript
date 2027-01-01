@@ -1,6 +1,8 @@
 # HTTP compatibility
 
-[Quick start](README.md) · [Example site](examples/nginx.conf) · [Reference checks](#reference-checks)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Guide](GUIDE.md)
+
+[Example site](examples/nginx.conf) · [Reference checks](#reference-checks)
 
 The runtime targets the HTTP configuration model of NGINX Open Source. The reference suite uses NGINX 1.28.3. The table describes the executable subset. Syntax inspection also works with directives from other modules.
 

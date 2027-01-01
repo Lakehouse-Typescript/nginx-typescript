@@ -6,7 +6,7 @@ Node.js 22.0+ · [Quick start](#quick-start) · [Install from source](#install-f
 
 ## Quick start
 
-Build from the repository root and check [nginx.conf](examples/nginx.conf). The `-p examples` flag tells the server where to find [mime.types](examples/mime.types) and other relative paths.
+Serve a local page and check the health response. Build from the repository root and validate [nginx.conf](examples/nginx.conf). The `-p examples` flag tells the server where to find [mime.types](examples/mime.types) and other relative paths.
 
 ```sh
 npm ci
@@ -51,7 +51,18 @@ Use `node dist/cli.js -p examples -T` to inspect the expanded configuration, inc
 
 ## Install from source
 
-From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `nginx-ts` CLI.
+### Run the local CLI
+
+After `npm install` and `npm run build` in the repository root, use these commands to see the options and version for `nginx-ts`.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+### Test the npm archive
+
+Pack the checkout and install the archive in a temporary project. The final command prints the version of `nginx-ts` from that project.
 
 ```sh
 npm install

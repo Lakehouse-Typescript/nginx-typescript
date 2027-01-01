@@ -1,6 +1,8 @@
 # Embedding and configuring the NGINX server
 
-[Quick start](README.md) · [Use the library](#use-the-library) · [Run the CLI](#run-the-cli)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
+
+[Use the library](#use-the-library) · [Run the CLI](#run-the-cli)
 
 ## Use the library
 
