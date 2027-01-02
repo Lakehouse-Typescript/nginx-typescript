@@ -1,4 +1,4 @@
-# NGINX TypeScript
+# NGINX TypeScript - Serve files and proxy HTTP traffic in Node.js
 
 Use `nginx.conf` to serve static files and proxy HTTP requests from Node.js. The CLI and embedded server share the same settings for virtual hosts, upstream groups and TLS.
 
