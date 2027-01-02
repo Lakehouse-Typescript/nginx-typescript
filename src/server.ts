@@ -1,3 +1,4 @@
+/// <reference lib="esnext.disposable" preserve="true" />
 import http from "node:http";
 import https from "node:https";
 import http2 from "node:http2";
@@ -238,6 +239,10 @@ export class Nginx {
       await this.runtime?.retire();
       this.runtime = undefined;
     });
+  }
+
+  [Symbol.asyncDispose](): Promise<void> {
+    return this.close();
   }
 }
 

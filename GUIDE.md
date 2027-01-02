@@ -29,6 +29,7 @@ const server = createNginx(`
 
 const [address] = await server.listen();
 try {
+  if (!address) throw new Error("Expected a listening address");
   const response = await fetch(`http://127.0.0.1:${address.port}/hello?name=Sam`);
   console.log(await response.text());
 } finally {
@@ -95,8 +96,9 @@ const config = compileConfig(tree, { prefix: "examples" });
 validateConfig(config);
 console.log(config.listeners.map(({ host, port }) => ({ host, port })));
 
-const [directive] = parseConfig("return 200 ready;", "routes.conf");
-console.log(directive.name, directive.args, directive.line);
+for (const directive of parseConfig("return 200 ready;", "routes.conf")) {
+  console.log(directive.name, directive.args, directive.line);
+}
 ```
 
 `parseConfig` preserves directive names, arguments, nesting, and source locations. `formatConfig` writes canonical syntax. `loadConfig` expands file and glob includes in lexical order. `compileFile` combines loading and compilation. `ConfigError` carries the file, line, and column in its `location` property.

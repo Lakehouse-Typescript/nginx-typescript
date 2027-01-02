@@ -140,3 +140,12 @@ export function hostname(authority: string) {
   if (!m || m[1]!.includes("..")) throw new HttpError(400);
   return m[1]!.toLowerCase().replace(/\.$/, "");
 }
+
+export function isHttpError<Value extends HttpError["status"]>(
+  error: unknown, status: Value, ...others: Value[]
+): error is HttpError & { readonly status: Value };
+export function isHttpError(error: unknown, ...statuses: HttpError["status"][]): error is HttpError;
+export function isHttpError(error: unknown, ...statuses: HttpError["status"][]): error is HttpError {
+  return error instanceof HttpError &&
+    (statuses.length === 0 || statuses.includes(error.status));
+}

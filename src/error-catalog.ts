@@ -1,2 +1,2 @@
-export { ConfigError } from "./parser.js";
-export { HttpError } from "./routing.js";
+export { ConfigError, isConfigError } from "./parser.js";
+export { HttpError, isHttpError } from "./routing.js";

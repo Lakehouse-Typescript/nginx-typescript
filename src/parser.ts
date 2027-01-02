@@ -234,3 +234,7 @@ export function loadConfig(filename: string): Directive[] {
   }
   return read(absolute, { file: absolute, line: 1, column: 1 });
 }
+
+export function isConfigError(error: unknown): error is ConfigError {
+  return error instanceof ConfigError;
+}
